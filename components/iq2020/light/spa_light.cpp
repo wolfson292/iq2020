@@ -21,7 +21,10 @@ namespace iq2020 {
     auto *yellow = new SpaLightColor("Yellow", 0x06);
     auto *red = new SpaLightColor("Red", 0x07);
     auto *cycle = new SpaLightCycle("Rainbow");
-    light_state_->add_effects({violet, blue, cyan, green, white, yellow, red, cycle});
+    // Since ESPHome 2026.11 LightState only keeps a pointer to the effect table,
+    // so the table has to outlive the light. Like the effects, it is never freed.
+    auto *effects = new light::LightEffect *[8]{violet, blue, cyan, green, white, yellow, red, cycle};
+    light_state_->add_effects(effects, 8);
     violet->init_internal(this->light_state_);
     blue->init_internal(this->light_state_);
     cyan->init_internal(this->light_state_);
