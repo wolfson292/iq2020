@@ -37,6 +37,9 @@ async def to_code(config):
     iq2020_component = await cg.get_variable(config[CONF_IQ2020_ID])
     var = cg.new_Pvariable(config[CONF_OUTPUT_ID])
     await cg.register_component(var, config)
+    # SpaLight::setup() adds its effects in C++, so codegen never sees them.
+    # Since ESPHome 2026.12 effect support is only compiled in with this define.
+    cg.add_define("USE_LIGHT_EFFECTS")
     await light.register_light(var, config)
     cg.add(var.set_light_num(config[CONFIG_LIGHT_NUM]))
     await cg.register_parented(var, config[CONF_IQ2020_ID])
